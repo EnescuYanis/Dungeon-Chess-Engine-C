@@ -4,10 +4,12 @@ A fully functional Chess Engine written in C from scratch. This project features
 
 ## 📸 Gameplay Gallery
 
-<p float="left">
-  <img src="pic1.png" width="300" alt="Main Game Board" />
-  <img src="pic2.png" width="300" alt="Move Log Window" />
-  <img src="pic3.png" width="300" alt="Captured Pieces Window" /> 
+<p align="center">
+  <img src="pic1.png" width="700" alt="Main Game Board" />
+  <br><br>
+  <img src="pic2.png" width="700" alt="Move Log Window" />
+  <br><br>
+  <img src="pic3.png" width="700" alt="Captured Pieces Window" /> 
 </p>
 
 *(The game runs in a synchronized multi-window setup, separating the Board, Move History, and Inventory).*
@@ -40,4 +42,4 @@ This project is built purely in **C (C11)** without any game engine, handling al
 You need the SDL2 development libraries installed on your system:
 ```bash
 sudo apt update
-sudo apt install libsdl2-dev libsdl2-ttf-dev libsdl2-image-dev fonts-robotos
+sudo apt install libsdl2-dev libsdl2-ttf-dev libsdl2-image-dev fonts-roboto
