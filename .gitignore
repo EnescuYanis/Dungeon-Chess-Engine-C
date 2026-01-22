@@ -1,0 +1,5 @@
+dungeon
+*.o
+save.dat
+replay.pgn
+.vscode/

@@ -1,0 +1,160 @@
+static int generate_moves(Move *moves, int whiteTurn) {
+    int count = 0;
+    for (int from_row = 1; from_row <= 8; from_row++) {
+        for (int from_col = 1; from_col <= 8; from_col++) {
+            int piece = chessBoard[from_row][from_col];
+            
+            // Skip if empty or wrong color
+            if (piece == 0) continue;
+            if ((whiteTurn && piece < 0) || (!whiteTurn && piece > 0)) continue;
+
+            int piece_type = abs(piece);
+            int color = piece > 0 ? 1 : -1;
+
+            switch (piece_type) {
+                case 1: { // Pawn
+                    int forward = whiteTurn ? 1 : -1;
+                    int start_row = whiteTurn ? 2 : 7;
+                    
+                    // Single move forward
+                    int to_row = from_row + forward;
+                    if (is_valid_square(to_row, from_col)) {
+                        if (chessBoard[to_row][from_col] == 0) {
+                            moves[count++] = (Move){from_row, from_col, to_row, from_col};
+                            
+                            // Double move from starting position
+                            if (from_row == start_row) {
+                                to_row += forward;
+                                if (chessBoard[to_row][from_col] == 0) {
+                                    moves[count++] = (Move){from_row, from_col, to_row, from_col};
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Captures
+                    int capture_cols[2] = {from_col - 1, from_col + 1};
+                    for (int i = 0; i < 2; i++) {
+                        int to_col = capture_cols[i];
+                        to_row = from_row + forward;
+                        
+                        if (is_valid_square(to_row, to_col)) {
+                            int target = chessBoard[to_row][to_col];
+                            if (target != 0 && ((piece > 0 && target < 0) || (piece < 0 && target > 0))) {
+                                moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                            }
+                        }
+                    }
+                    break;
+                }
+                
+                case 3: { // Knight
+                    int knight_moves[8][2] = {{-2,-1},{-2,1},{-1,-2},{-1,2},
+                                            {1,-2},{1,2},{2,-1},{2,1}};
+                    for (int i = 0; i < 8; i++) {
+                        int to_row = from_row + knight_moves[i][0];
+                        int to_col = from_col + knight_moves[i][1];
+                        
+                        if (is_valid_square(to_row, to_col)) {
+                            int target = chessBoard[to_row][to_col];
+                            if (target == 0 || can_capture(piece, target)) {
+                                moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                            }
+                        }
+                    }
+                    break;
+                }
+                
+                case 4: { // Bishop
+                    int directions[4][2] = {{-1,-1},{-1,1},{1,-1},{1,1}};
+                    for (int d = 0; d < 4; d++) {
+                        for (int step = 1; step <= 7; step++) {
+                            int to_row = from_row + step * directions[d][0];
+                            int to_col = from_col + step * directions[d][1];
+                            
+                            if (!is_valid_square(to_row, to_col)) break;
+                            
+                            int target = chessBoard[to_row][to_col];
+                            if (target == 0) {
+                                moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                            } else {
+                                if (can_capture(piece, target)) {
+                                    moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                }
+                
+                case 5: { // Rook
+                    int directions[4][2] = {{-1,0},{1,0},{0,-1},{0,1}};
+                    for (int d = 0; d < 4; d++) {
+                        for (int step = 1; step <= 7; step++) {
+                            int to_row = from_row + step * directions[d][0];
+                            int to_col = from_col + step * directions[d][1];
+                            
+                            if (!is_valid_square(to_row, to_col)) break;
+                            
+                            int target = chessBoard[to_row][to_col];
+                            if (target == 0) {
+                                moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                            } else {
+                                if (can_capture(piece, target)) {
+                                    moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                }
+                
+                case 9: { // Queen
+                    int directions[8][2] = {{-1,-1},{-1,0},{-1,1},
+                                          {0,-1},         {0,1},
+                                          {1,-1}, {1,0}, {1,1}};
+                    for (int d = 0; d < 8; d++) {
+                        for (int step = 1; step <= 7; step++) {
+                            int to_row = from_row + step * directions[d][0];
+                            int to_col = from_col + step * directions[d][1];
+                            
+                            if (!is_valid_square(to_row, to_col)) break;
+                            
+                            int target = chessBoard[to_row][to_col];
+                            if (target == 0) {
+                                moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                            } else {
+                                if (can_capture(piece, target)) {
+                                    moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                }
+                
+                case 10: { // King
+                    int directions[8][2] = {{-1,-1},{-1,0},{-1,1},
+                                          {0,-1},         {0,1},
+                                          {1,-1}, {1,0}, {1,1}};
+                    for (int d = 0; d < 8; d++) {
+                        int to_row = from_row + directions[d][0];
+                        int to_col = from_col + directions[d][1];
+                        
+                        if (is_valid_square(to_row, to_col)) {
+                            int target = chessBoard[to_row][to_col];
+                            if (target == 0 || can_capture(piece, target)) {
+                                moves[count++] = (Move){from_row, from_col, to_row, to_col};
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    return count;
+}
